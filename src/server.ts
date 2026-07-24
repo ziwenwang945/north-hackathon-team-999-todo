@@ -5,6 +5,9 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// RFC-0001: Personal TODO Web Agent backend.
+// This module delegates natural-language TODO updates to the local ncoder CLI Agent Runtime.
+
 interface TodoItem {
   id: string;
   title: string;
@@ -134,6 +137,7 @@ function findTodo(store: TodoStoreShape, id: string): TodoItem | undefined {
 }
 
 async function runNcoderAgent(prompt: string, store: TodoStoreShape): Promise<string> {
+  // RFC-0001: Keep ncoder CLI as the Agent Runtime; do not replace it with local keyword rules.
   const command = process.env.NCODER_BIN ?? 'ncoder';
   const profile = process.env.NCODER_PROFILE;
   const workdir = process.env.NCODER_WORKDIR ?? projectRoot;

@@ -1,0 +1,54 @@
+{
+  "affects": "public/index.html, src/server.ts, test/, README.md",
+  "created": "2026-07-24",
+  "priority": "P1",
+  "related": [],
+  "requires": [],
+  "rfc": "0001",
+  "status": "implemented",
+  "tags": [
+    "agent-runtime",
+    "web-ui",
+    "todo",
+    "ncoder"
+  ],
+  "tasks": [
+    {
+      "depends_on": [],
+      "id": "T1",
+      "ref": "e45db37b5ba77c3a36070dc969cf04c59288e2aa",
+      "status": "implemented",
+      "title": "创建中文 TODO Web 页面与基础项目结构"
+    },
+    {
+      "depends_on": [],
+      "id": "T2",
+      "ref": "e45db37b5ba77c3a36070dc969cf04c59288e2aa",
+      "status": "implemented",
+      "title": "接入本地 ncoder CLI Agent Runtime"
+    },
+    {
+      "depends_on": [
+        "T1",
+        "T2"
+      ],
+      "id": "T3",
+      "ref": "e45db37b5ba77c3a36070dc969cf04c59288e2aa",
+      "status": "implemented",
+      "title": "实现 TODO 持久化与后端 API 契约"
+    },
+    {
+      "depends_on": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "id": "T4",
+      "ref": "e45db37b5ba77c3a36070dc969cf04c59288e2aa",
+      "status": "implemented",
+      "title": "补充测试、启动验证与提交发布流程"
+    }
+  ],
+  "title": "个人 TODO Web Agent",
+  "updated": "2026-07-24"
+}
