@@ -27,6 +27,17 @@ test('summarizeReply describes added todos', () => {
   assert.equal(summarizeReply(before, after), '已新增 1 条待办。');
 });
 
+test('summarizeReply describes completed todos', () => {
+  const before = {
+    todos: [{ id: '1', title: '提交 RFC', done: false, createdAt: 't0', updatedAt: 't0' }]
+  };
+  const after = {
+    todos: [{ ...before.todos[0], done: true, updatedAt: 't1' }]
+  };
+
+  assert.equal(summarizeReply(before, after), '已完成 1 条待办。');
+});
+
 test('runNcoderAgent delegates to ncoder and parses its JSON output', async () => {
   const originalBin = process.env.NCODER_BIN;
   const originalProfile = process.env.NCODER_PROFILE;
