@@ -43,7 +43,7 @@ npm run build
 npm test
 git add .
 git commit -m "feat: add personal TODO Web Agent with ncoder runtime"
-git tag submission/todo-web-agent
+git tag submission
 git push origin main
-git push origin submission/todo-web-agent
+git push origin submission
 ```
