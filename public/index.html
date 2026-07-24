@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>个人 TODO Web Agent</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #f6f7fb;
+      color: #1f2937;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: start center;
+      padding: 32px 16px;
+      background:
+        radial-gradient(circle at top left, rgba(59, 130, 246, 0.16), transparent 30rem),
+        radial-gradient(circle at bottom right, rgba(16, 185, 129, 0.14), transparent 28rem),
+        #f6f7fb;
+    }
+
+    main {
+      width: min(960px, 100%);
+      display: grid;
+      grid-template-columns: minmax(320px, 1fr) 360px;
+      gap: 24px;
+    }
+
+    @media (max-width: 820px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 24px;
+      box-shadow: 0 24px 80px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+    }
+
+    .panel-header {
+      padding: 24px 24px 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 36px);
+      letter-spacing: -0.04em;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    .chat-log {
+      height: 430px;
+      overflow: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .message {
+      max-width: 86%;
+      padding: 12px 14px;
+      border-radius: 18px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: #2563eb;
+      color: white;
+      border-bottom-right-radius: 6px;
+    }
+
+    .message.agent {
+      align-self: flex-start;
+      background: #eef2ff;
+      color: #1e293b;
+      border: 1px solid #dbeafe;
+      border-bottom-left-radius: 6px;
+    }
+
+    .message.error {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+    .composer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 16px;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(248, 250, 252, 0.8);
+    }
+
+    textarea, button, input {
+      font: inherit;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 48px;
+      resize: none;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 12px 14px;
+      outline: none;
+      background: white;
+    }
+
+    textarea:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.18);
+    }
+
+    button {
+      border: 0;
+      border-radius: 16px;
+      padding: 0 20px;
+      cursor: pointer;
+      font-weight: 700;
+      background: #2563eb;
+      color: white;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .side {
+      padding: 24px;
+    }
+
+    .side h2 {
+      margin: 0 0 16px;
+      font-size: 22px;
+    }
+
+    .todo-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .todo-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: start;
+      padding: 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      background: #fff;
+    }
+
+    .todo-item.done {
+      background: #f8fafc;
+      color: #64748b;
+    }
+
+    .todo-title {
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .todo-meta {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .mini-button {
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #0f172a;
+      font-size: 12px;
+    }
+
+    .empty {
+      padding: 24px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 18px;
+      color: #64748b;
+      text-align: center;
+      background: #fff;
+    }
+
+    .status {
+      margin-top: 14px;
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="panel" aria-labelledby="chat-title">
+      <div class="panel-header">
+        <h1 id="chat-title">个人 TODO Web Agent</h1>
+        <p class="subtitle">用中文告诉 Agent 新增、查询或完成待办。后端会把你的指令交给本地 ncoder CLI 执行，不使用 mock 或关键词规则替代 Agent。</p>
+      </div>
+      <div id="chatLog" class="chat-log" role="log" aria-live="polite"></div>
+      <form id="composer" class="composer">
+        <textarea id="prompt" rows="2" placeholder="例如：新增待办：晚上 8 点复盘本周目标" aria-label="中文对话输入"></textarea>
+        <button id="sendButton" type="submit">发送</button>
+      </form>
+    </section>
+
+    <aside class="panel side" aria-labelledby="todo-title">
+      <h2 id="todo-title">待办列表</h2>
+      <ul id="todoList" class="todo-list"></ul>
+      <div id="status" class="status">等待 Agent 初始化...</div>
+    </aside>
+  </main>
+
+  <script type="module">
+    const chatLog = document.querySelector('#chatLog');
+    const form = document.querySelector('#composer');
+    const promptInput = document.querySelector('#prompt');
+    const sendButton = document.querySelector('#sendButton');
+    const todoList = document.querySelector('#todoList');
+    const statusBox = document.querySelector('#status');
+
+    function addMessage(role, text, isError = false) {
+      const node = document.createElement('div');
+      node.className = `message ${role}${isError ? ' error' : ''}`;
+      node.textContent = text;
+      chatLog.appendChild(node);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function renderTodos(todos) {
+      todoList.innerHTML = '';
+      if (!todos.length) {
+        const empty = document.createElement('li');
+        empty.className = 'empty';
+        empty.textContent = '暂无待办。试试说：“新增待办：明天提交 RFC”。';
+        todoList.appendChild(empty);
+        return;
+      }
+
+      for (const todo of todos) {
+        const item = document.createElement('li');
+        item.className = `todo-item${todo.done ? ' done' : ''}`;
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = todo.done;
+        checkbox.disabled = true;
+        checkbox.setAttribute('aria-label', todo.done ? '已完成' : '未完成');
+        const text = document.createElement('div');
+        const title = document.createElement('div');
+        title.className = 'todo-title';
+        title.textContent = todo.title;
+        const meta = document.createElement('div');
+        meta.className = 'todo-meta';
+        meta.textContent = `${todo.done ? '已完成' : '进行中'} · ${new Date(todo.createdAt).toLocaleString('zh-CN')}`;
+        text.append(title, meta);
+        const complete = document.createElement('button');
+        complete.type = 'button';
+        complete.className = 'mini-button';
+        complete.disabled = todo.done;
+        complete.textContent = todo.done ? '已完成' : '完成';
+        complete.addEventListener('click', () => completeTodo(todo.id));
+        item.append(checkbox, text, complete);
+        todoList.appendChild(item);
+      }
+    }
+
+    async function refreshTodos() {
+      const response = await fetch('/api/todos');
+      if (!response.ok) throw new Error(await response.text());
+      const data = await response.json();
+      renderTodos(data.todos);
+    }
+
+    async function completeTodo(id) {
+      sendButton.disabled = true;
+      addMessage('user', `完成待办：${id}`);
+      try {
+        const response = await fetch('/api/agent', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ prompt: `请把待办 ${id} 标记为已完成。` })
+        });
+        if (!response.ok) throw new Error(await response.text());
+        const data = await response.json();
+        addMessage('agent', data.reply);
+        await refreshTodos();
+      } catch (error) {
+        addMessage('agent', `操作失败：${error.message}`, true);
+      } finally {
+        sendButton.disabled = false;
+        promptInput.focus();
+      }
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const prompt = promptInput.value.trim();
+      if (!prompt) return;
+
+      promptInput.value = '';
+      sendButton.disabled = true;
+      addMessage('user', prompt);
+      addMessage('agent', '正在调用本地 ncoder CLI Agent Runtime…');
+
+      try {
+        const response = await fetch('/api/agent', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ prompt })
+        });
+        if (!response.ok) throw new Error(await response.text());
+        const data = await response.json();
+        chatLog.lastChild.remove();
+        addMessage('agent', data.reply);
+        await refreshTodos();
+      } catch (error) {
+        chatLog.lastChild.remove();
+        addMessage('agent', `Agent 执行失败：${error.message}`, true);
+      } finally {
+        sendButton.disabled = false;
+        promptInput.focus();
+      }
+    });
+
+    promptInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    refreshTodos().then(() => {
+      statusBox.textContent = '已连接本地 TODO Web Agent。';
+    }).catch((error) => {
+      statusBox.textContent = `待办列表加载失败：${error.message}`;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "personal-todo-web-agent",
+  "version": "0.1.0",
+  "description": "一个使用本地 ncoder CLI 作为 Agent Runtime 的中文个人 TODO Web Agent。",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "tsx src/server.ts",
+    "start": "node dist/src/server.js",
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test test/**/*.test.js",
+    "pretest": "npm run build"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.10",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
