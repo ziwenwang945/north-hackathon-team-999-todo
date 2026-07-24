@@ -29,6 +29,7 @@ RFC 是一种用于记录技术设计决策的文档格式。每个 RFC 描述�
 | RFC | 标题 | 状态 | 优先级 |
 |-----|------|------|--------|
 | [RFC-0001](./0001-personal-todo-web-agent.md) | 个人 TODO Web Agent | implemented | P1 |
+| [RFC-0002](./0002-todo-reply-summary-contract.md) | TODO 回复摘要契约 | implemented | P2 |
 
 ## RFC 编号规则
 
