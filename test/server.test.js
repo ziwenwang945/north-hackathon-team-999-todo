@@ -38,6 +38,14 @@ test('summarizeReply describes completed todos', () => {
   assert.equal(summarizeReply(before, after), '已完成 1 条待办。');
 });
 
+test('summarizeReply describes an unchanged list as a query', () => {
+  const store = {
+    todos: [{ id: '1', title: '提交 RFC', done: false, createdAt: 't0', updatedAt: 't0' }]
+  };
+
+  assert.equal(summarizeReply(store, structuredClone(store)), '已查询当前待办列表。');
+});
+
 test('runNcoderAgent delegates to ncoder and parses its JSON output', async () => {
   const originalBin = process.env.NCODER_BIN;
   const originalProfile = process.env.NCODER_PROFILE;
